@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>NAPS Apprentice Stipend Manager · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> NAPS Stipend Manager <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Skilling &amp; education · India</p>
+    <h1>Apprentice stipends and NAPS claim months, one apprentice at a time</h1>
+    <p class="lede">Register each apprenticeship contract, record every month's attendance and stipend payment with where its proof is kept, and see for any month which apprentices are ready to claim and which are held back, and why.</p>
+    <div class="who">
+      <span class="pill">Establishments, TPAs, skilling providers</span>
+      <span class="pill reg">Apprentices Act 1961 · Apprenticeship Rules 1992 as amended by G.S.R. 610(E) · NAPS-2</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <p class="banner bad" id="broken" role="alert" hidden></p>
+  <p class="banner warn" id="draft-banner" hidden>The statutory figures are not confirmed: every claim month is a DRAFT until you check them under <strong>Rates &amp; rules</strong>.</p>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="claim" aria-pressed="true">Claim month</button>
+    <button type="button" data-tab="apprentices" aria-pressed="false">Apprentices</button>
+    <button type="button" data-tab="record" aria-pressed="false">Record a month</button>
+    <button type="button" data-tab="rates" aria-pressed="false">Rates &amp; rules</button>
+    <button type="button" data-tab="history" aria-pressed="false">History &amp; data</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- claim month -->
+  <section class="card panel" id="panel-claim">
+    <h2>Who is ready for this claim month, and who is held back</h2>
+    <div class="row2">
+      <div class="field">
+        <label for="claim-month">Claim month <span class="hint">YYYY-MM</span></label>
+        <div class="inp"><input type="month" id="claim-month" placeholder="2026-08"></div>
+      </div>
+      <div class="field btnfield">
+        <div class="btnrow">
+          <button class="btn primary" type="button" id="claim-run">Show the month</button>
+          <a class="btn ghost" id="claim-csv" href="api/claim.csv">Download the packet</a>
+          <button class="btn ghost" type="button" id="claim-print">Print</button>
+        </div>
+      </div>
+    </div>
+    <div id="claim-body"></div>
+    <p class="note" id="packet-notice"></p>
+    <p class="note">The government share under NAPS is paid by DBT straight into each apprentice's bank account. It is not a refund to the establishment. The establishment pays its own share; if the scheme's conditions are not met it owes the whole stipend. This tool shows what your records support. It does not decide what the portal will pay.</p>
+  </section>
+
+  <!-- apprentices -->
+  <section class="card panel" id="panel-apprentices" hidden>
+    <h2>Apprentices and their months</h2>
+    <p class="hint">Each square is one month of the contract up to today. Ready means every piece of evidence below is in. Missing means nothing has been recorded for a month that has ended.</p>
+    <div id="apprentice-list"></div>
+    <p class="empty" id="apprentice-empty" hidden>No apprentices yet. Add the first contract below, typed from the registered contract on the apprenticeship portal.</p>
+
+    <h3 class="sub" id="contract-heading">Add a contract</h3>
+    <form id="contract-form" autocomplete="off">
+      <input type="hidden" id="c-supersedes" value="0">
+      <div class="row2">
+        <div class="field"><label for="c-id">Apprentice registration number <span class="hint">as on the portal</span></label><div class="inp"><input type="text" id="c-id" required placeholder="A12345678901"></div></div>
+        <div class="field"><label for="c-name">Apprentice's name</label><div class="inp"><input type="text" id="c-name" required placeholder="Full name as in the contract"></div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="c-no">Contract registration number <span class="hint">leave empty until registered</span></label><div class="inp"><input type="text" id="c-no" placeholder="from the portal"></div></div>
+        <div class="field"><label for="c-reg">Contract registration date</label><div class="inp"><input type="date" id="c-reg"></div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="c-trade">Sanctioned trade or course</label><div class="inp"><input type="text" id="c-trade" required placeholder="Fitter"></div></div>
+        <div class="field"><label for="c-tradecode">Trade code <span class="hint">optional</span></label><div class="inp"><input type="text" id="c-tradecode" placeholder="as on the portal"></div></div>
+      </div>
+      <div class="field"><label for="c-cat">Category in the rule 11(1) table <span class="hint">sets the minimum stipend</span></label><select id="c-cat" required></select></div>
+      <div class="row3">
+        <div class="field"><label for="c-start">Training start</label><div class="inp"><input type="date" id="c-start" required></div></div>
+        <div class="field"><label for="c-end">Training end</label><div class="inp"><input type="date" id="c-end" required></div></div>
+        <div class="field"><label for="c-months">Sanctioned months</label><div class="inp"><input type="number" id="c-months" min="1" max="48" step="1" required placeholder="12"></div></div>
+      </div>
+      <div class="field"><label for="c-scheme">Scheme</label>
+        <select id="c-scheme">
+          <option value="naps">NAPS: government share paid by DBT</option>
+          <option value="none">No scheme: the establishment pays the whole stipend</option>
+        </select>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="c-first" checked> This is the apprentice's first apprenticeship training <span class="hint">rule 7D(4): the central share is for first-time training only</span></label>
+        <label><input type="checkbox" id="c-dbt"> I have checked the apprentice's bank account can receive DBT</label>
+      </div>
+      <div class="field"><label for="c-note">Note <span class="hint">optional</span></label><div class="inp"><input type="text" id="c-note"></div></div>
+      <div class="field" id="c-reason-field" hidden><label for="c-reason">Why is this contract being corrected?</label><div class="inp"><input type="text" id="c-reason" placeholder="End date was mistyped"></div></div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="c-save">Add the contract</button>
+        <button class="btn ghost" type="button" id="c-cancel" hidden>Stop correcting</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- record a month -->
+  <section class="card panel" id="panel-record" hidden>
+    <h2>Record a month's attendance and stipend</h2>
+    <p class="hint">Once saved, a month is never edited. A mistake is put right by a correction that keeps the original beside it, with your reason.</p>
+    <form id="month-form" autocomplete="off">
+      <input type="hidden" id="m-supersedes" value="0">
+      <div class="row2">
+        <div class="field"><label for="m-contract">Apprentice</label><select id="m-contract"></select></div>
+        <div class="field"><label for="m-month">Month <span class="hint">YYYY-MM</span></label><div class="inp"><input type="month" id="m-month" placeholder="2026-08"></div></div>
+      </div>
+      <div id="m-existing"></div>
+      <div class="row2">
+        <div class="field"><label for="m-leave">Unauthorised leave days <span class="hint">casual and medical leave are not deducted</span></label><div class="inp"><input type="number" id="m-leave" min="0" max="31" step="1" placeholder="0"></div></div>
+        <div class="field"><label for="m-att">Attendance sheet kept at</label><div class="inp"><input type="text" id="m-att" placeholder="File 3, page 12"></div></div>
+      </div>
+      <div id="m-preview"></div>
+      <div class="row2">
+        <div class="field"><label for="m-paid">Stipend paid by the establishment (₹)</label><div class="inp"><input type="text" id="m-paid" inputmode="decimal" placeholder="6,700 or 6700.00"></div></div>
+        <div class="field"><label for="m-paidon">Paid on <span class="hint">the date you say it was paid</span></label><div class="inp"><input type="date" id="m-paidon"></div></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="m-mode">Paid by</label>
+          <select id="m-mode">
+            <option value="">Not paid yet</option>
+            <option value="bank">Bank transfer</option>
+            <option value="cheque">Cheque</option>
+            <option value="cash">Cash</option>
+          </select>
+        </div>
+        <div class="field"><label for="m-ref">UTR or cheque number</label><div class="inp"><input type="text" id="m-ref"></div></div>
+        <div class="field"><label for="m-proof">Payment proof kept at</label><div class="inp"><input type="text" id="m-proof" placeholder="Bank statement, Feb 2026"></div></div>
+      </div>
+      <div class="field" id="m-reason-field" hidden><label for="m-reason">Why is this month being corrected?</label><div class="inp"><input type="text" id="m-reason" placeholder="Amount typed wrongly"></div></div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="m-save">Save the month</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- rates & rules -->
+  <section class="card panel" id="panel-rates" hidden>
+    <h2>The figures this tool computes with</h2>
+    <p class="hint">Each figure shows where it came from. They were checked on 29 December 2026; rules change. Check each one against the current notification and the apprenticeship portal, then confirm them below. Changing any figure later lapses the confirmation.</p>
+    <form id="params-form" autocomplete="off">
+      <h3 class="sub">Minimum monthly stipend (₹), by category</h3>
+      <div id="rate-tables"></div>
+      <p class="src" id="src-rates"></p>
+      <div class="row3">
+        <div class="field"><label for="p-y2">Second-year increase (%)</label><div class="inp"><input type="text" id="p-y2" inputmode="decimal"></div></div>
+        <div class="field"><label for="p-y3">Third-year increase (%)</label><div class="inp"><input type="text" id="p-y3" inputmode="decimal"></div></div>
+        <div class="field"><label for="p-y3mode">Third-year increase applies to</label>
+          <select id="p-y3mode">
+            <option value="compound">the second-year amount (higher)</option>
+            <option value="table">the table amount</option>
+          </select>
+        </div>
+      </div>
+      <p class="src" id="src-increase"></p>
+      <div class="row2">
+        <div class="field"><label for="p-share">Government share (% of the month's minimum)</label><div class="inp"><input type="text" id="p-share" inputmode="decimal"></div></div>
+        <div class="field"><label for="p-cap">Government share cap per month (₹)</label><div class="inp"><input type="text" id="p-cap" inputmode="decimal"></div></div>
+      </div>
+      <p class="src" id="src-share"></p>
+      <div class="row3">
+        <div class="field"><label for="p-end">NAPS support confirmed until</label><div class="inp"><input type="date" id="p-end"></div></div>
+        <div class="field"><label for="p-payby">Pay by day of the next month</label><div class="inp"><input type="number" id="p-payby" min="1" max="28" step="1"></div></div>
+        <div class="field"><label for="p-window">Claim window, days after month end <span class="hint">0 = not set</span></label><div class="inp"><input type="number" id="p-window" min="0" max="366" step="1"></div></div>
+      </div>
+      <p class="src" id="src-end"></p>
+      <p class="src" id="src-payby"></p>
+      <p class="src" id="src-window"></p>
+      <div class="field"><label for="p-reason">Why are the figures changing?</label><div class="inp"><input type="text" id="p-reason" placeholder="New notification dated ..."></div></div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save the figures</button>
+        <button class="btn ghost" type="button" id="p-add-table">Add an earlier or later table</button>
+      </div>
+    </form>
+
+    <h3 class="sub">Confirm the figures</h3>
+    <div id="confirm-state"></div>
+    <form id="confirm-form" autocomplete="off">
+      <div class="checks" id="confirm-checks"></div>
+      <div class="field"><label for="confirm-by">Checked by</label><div class="inp"><input type="text" id="confirm-by" placeholder="Your name and role"></div></div>
+      <div class="btnrow"><button class="btn primary" type="submit">I have checked every figure</button></div>
+    </form>
+  </section>
+
+  <!-- history -->
+  <section class="card panel" id="panel-history" hidden>
+    <h2>History and data</h2>
+    <div id="verify"></div>
+    <p class="hint">Every contract, month, change of figures and confirmation, in the order it was written. Each entry carries a SHA-256 hash of the one before it, so an entry edited or removed in the file afterwards shows here as a break at that entry.</p>
+    <div id="log-list"></div>
+    <h3 class="sub">Where your data is</h3>
+    <p class="hint">One file on this machine, readable only by the user account that runs the tool. Anyone who can log in as that user, or who gets a copy of the file, can read the apprentices' names, registration numbers and stipends. Back it up by copying it while the tool is stopped.</p>
+    <pre tabindex="0" id="data-file"></pre>
+    <h3 class="sub">Related Open MSME tools</h3>
+    <ul class="related">
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/audit-grade-attendance-qr-selfie/">Audit-grade attendance (QR + selfie + geofence)</a>: capture the daily attendance this tool references.</li>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/skilling-scheme-batch-milestone-payment/">Skilling-scheme batch milestone and payment reconciler</a>: for training-provider batch payments.</li>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/verifiable-cert-issuer/">Verifiable skill certificate issuer</a>: for certificates at the end of training.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your register stays on this machine.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

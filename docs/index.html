@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>NAPS Apprentice Stipend Manager · Open MSME</title>
+<meta name="description" content="A free, offline tool for Indian establishments and TPAs that keeps each apprentice's contract, monthly attendance and stipend payment proof, works out the prescribed minimum stipend and the NAPS government share, and lists who is held back from a claim month and why.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> NAPS Stipend Manager <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Skilling &amp; education · India</p>
+    <h1>NAPS apprentice stipends, month by month, with the evidence behind each one</h1>
+    <p class="lede">One missing attendance sheet or payment proof and an apprentice's month drops out of the claim. This tool keeps each apprentice's registered contract and every month's attendance and stipend payment in one local register. For any claim month it lists who is ready and who is held back, and why, before the window closes.</p>
+    <div class="who">
+      <span class="pill">Establishments, third-party aggregators, skilling providers</span>
+      <span class="pill reg">Apprentices Act 1961 · Apprenticeship Rules 1992 as amended by G.S.R. 610(E) · NAPS-2</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p><strong>It registers contracts.</strong> For each apprentice you enter: the registration number and contract number from the apprenticeship portal, the sanctioned trade, the category in the minimum-stipend table, the training start and end dates, whether the contract is under NAPS, and whether this is the apprentice's first apprenticeship training.</p>
+    <p><strong>It records each month.</strong> You record the days of unauthorised leave, where the attendance sheet is kept, the stipend the establishment paid, the payment date, the mode, the UTR or cheque number, and where the bank proof is kept. A saved month is never edited. A mistake is put right by a correction that sits beside the original, with a reason. Every entry is chained to the one before it by a SHA-256 hash, and the History tab names the first entry that was changed or removed in the file afterwards.</p>
+    <p><strong>It works out the money.</strong> For each apprentice-month it computes:</p>
+    <ul>
+      <li>the prescribed minimum stipend, day by day, at the rate for the apprentice's category and training year</li>
+      <li>the government share under NAPS, paid by DBT straight to the apprentice and never to the establishment</li>
+      <li>the share the establishment itself must pay</li>
+    </ul>
+    <p>Months past the last date NAPS support is confirmed show the government share as <em>not confirmed</em>, and do not count it as expected.</p>
+    <p><strong>It checks the evidence, and never drops anyone silently.</strong> A claim month lists every apprentice whose contract covers it, held-back ones first, each with the check that holds them back. An apprentice with nothing recorded for the month appears too. The packet download includes every row, marked ready or held back.</p>
+
+    <h2>Who it's for</h2>
+    <p>Establishments that engage apprentices under the National Apprenticeship Promotion Scheme, and the third-party aggregators and skilling providers who run the paperwork for them. A TPA serving several establishments keeps one data file per establishment, using <code>-data</code>.</p>
+
+    <h2>A worked example (made up)</h2>
+    <p>The names, numbers and dates below are invented to show the shape of a month. Do not copy the figures; type your own from your contracts and bank statements.</p>
+    <p>Apprentice "Ravi Kumar", class 10 pass, under NAPS. His contract runs from 16 October 2025 to 15 October 2026. August 2026 falls in his first training year, and he had 2 days of unauthorised leave.</p>
+    <div class="tablewrap" tabindex="0">
+      <table class="breakdown">
+        <tbody>
+          <tr><td>Minimum stipend, class 10 pass, year 1</td><td class="num">₹8,200.00 a month</td></tr>
+          <tr><td>Payable days</td><td class="num">31 − 2 = 29 of 31</td></tr>
+          <tr><td>Prescribed minimum for August: 8,200 × 29 ÷ 31 = 7,670.967…, rounded up to the paisa</td><td class="num">₹7,670.97</td></tr>
+          <tr><td>Government share: 25% of 7,670.97 = 1,917.74, capped at ₹1,500</td><td class="num">₹1,500.00 by DBT</td></tr>
+          <tr><td>Establishment share due: 7,670.97 − 1,500.00</td><td class="num">₹6,170.97</td></tr>
+          <tr><td>Paid ₹6,171.00 by bank on 8 September; due by 10 September</td><td class="num">ready</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>If the register later shows only 1 unauthorised day, the correction makes the minimum 8,200 × 30 ÷ 31 = ₹7,935.49 and the establishment share ₹6,435.49. The ₹6,171.00 already paid is then ₹264.49 short, and Ravi is held back until the balance is paid and recorded.</p>
+    <p>In October 2026 his contract covers only 1 to 15 October: 8,200 × 15 ÷ 31 = ₹3,967.75. That month is after 30 September 2026, the last date NAPS support is confirmed in this tool, so its government share of ₹991.93 is shown as <em>not confirmed</em>. The tool warns that if the share does not come, the establishment owes the full stipend.</p>
+
+    <h2>The rules it implements</h2>
+    <div class="tablewrap" tabindex="0">
+      <table class="breakdown rules">
+        <thead><tr><th>Rule</th><th>What the tool does</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Apprenticeship Rules 1992, rule 11(1), as substituted by the Apprenticeship (Amendment) Rules 2025, G.S.R. 610(E), in force 11 Sep 2025</td><td>Minimum monthly stipend by category: ₹6,800 / 8,200 / 9,600 / 9,600 / 9,600 / 10,900 / 12,300</td><td>Read from the Gazette text</td></tr>
+          <tr><td>G.S.R. 610(E), Format-1 enclosure, item (3)</td><td>+10% in year 2, a "further 15 per cent" in year 3. By default the 15% is applied to the year-2 amount (the higher reading).</td><td>Wording ambiguous: check current rules</td></tr>
+          <tr><td>G.S.R. 610(E), Format-1 enclosure, items (12) and (13)</td><td>Stipend due by the 10th of the next month; casual and medical leave not deducted</td><td>Read from the Gazette text</td></tr>
+          <tr><td>Apprenticeship Rules, rule 7D(4), inserted by G.S.R. 610(E)</td><td>Central share only for first-time training</td><td>Read from the Gazette text</td></tr>
+          <tr><td>NAPS-2 government share</td><td>25% of the prescribed stipend, up to ₹1,500 a month, by DBT to the apprentice</td><td>Official release; check current rules</td></tr>
+          <tr><td>NAPS-2 period</td><td>Confirmed only to 30 Sep 2026</td><td>One secondary source: check the portal</td></tr>
+          <tr><td>Claim window</td><td>Not set by default: you enter the deadline the portal shows</td><td>No source found</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Every figure can be edited under Rates &amp; rules and carries its source. Until an operator ticks each figure and confirms it, every claim month and packet is stamped DRAFT. Changing a figure later lapses the confirmation, and the tool names the recorded months whose minimum it changes.</p>
+
+    <h2>What it does not do</h2>
+    <ul>
+      <li>It does not file anything or connect to the apprenticeship portal. It makes no network connection at all.</li>
+      <li>The packet is <strong>this tool's own working layout</strong>, not the portal's prescribed format. Check every column against the portal's stipend screens before you submit.</li>
+      <li>It does not decide what the government will pay. It shows what your records support.</li>
+      <li>It does not model the North-East pilot's extra support, NATS (Ministry of Education) apprentices or e-KYC status.</li>
+      <li>How a part month is pro-rated (by calendar days) and how the government share applies to a part month are this tool's own reading.</li>
+    </ul>
+
+    <h2>Install and run</h2>
+    <pre tabindex="0">git clone https://github.com/sreenivas-sadhu-prabhakara/naps-apprentice-stipend-reimbursement
+cd naps-apprentice-stipend-reimbursement
+go build
+./naps-apprentice-stipend-reimbursement -addr 127.0.0.1:8080 -data ./naps-data.json</pre>
+    <p>Then open <code>http://127.0.0.1:8080</code>. Go 1.25 or later is needed to build. The tool uses the standard library only.</p>
+
+    <h2>Related tools</h2>
+    <ul>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/audit-grade-attendance-qr-selfie/">Audit-grade attendance (QR + selfie + geofence)</a></li>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/skilling-scheme-batch-milestone-payment/">Skilling-scheme batch milestone and payment reconciler</a></li>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/verifiable-cert-issuer/">Verifiable skill certificate issuer</a></li>
+    </ul>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your register stays on your machine.</span>
+  </div>
+</footer>
+<script src="assets/ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+/* Docs page: readable accent text in both themes, and tables that scroll inside their own box on a phone. */
+:root { --tool-text: var(--tool); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --tool-text: color-mix(in srgb, var(--tool) 45%, white); } }
+:root[data-theme="dark"] { --tool-text: color-mix(in srgb, var(--tool) 45%, white); }
+.hero .eyebrow, .pill.reg { color: var(--tool-text); }
+.tablewrap { overflow-x: auto; margin: 10px 0 16px; }
+.tablewrap table.rules { min-width: 520px; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
