@@ -119,3 +119,22 @@ func TestTamperedFileOpensReadOnly(t *testing.T) {
 		t.Fatalf("log breaksAt %v", lg["breaksAt"])
 	}
 }
+
+// Review: a month past the confirmed scheme end must show, before it is paid,
+// the full stipend owed if NAPS support has lapsed, not only the reduced share.
+func TestPreviewPastSchemeEndShowsTheFullStipend(t *testing.T) {
+	s := newTestServer(t, filepath.Join(t.TempDir(), "d.json"))
+	body := strings.Replace(contractBody, `"end":"2026-09-30"`, `"end":"2026-12-31"`, 1)
+	body = strings.Replace(body, `"sanctionedMonths":12`, `"sanctionedMonths":15`, 1)
+	if code, out, _ := call(t, s, "POST", "/api/contract", body); code != 200 {
+		t.Fatalf("contract: %d %v", code, out)
+	}
+	code, out, _ := call(t, s, "GET", "/api/assess?contract=1&month=2026-10&leave=0", "")
+	if code != 200 || out["govStatus"] != "not-confirmed" || out["fullDue"] != "9020.00" || out["establishmentDue"] != "7520.00" {
+		t.Fatalf("assess: %d %v", code, out)
+	}
+	js, err := fs.ReadFile(webFiles, "web/assets/app.js")
+	if err != nil || !strings.Contains(string(js), `a.govStatus === "not-confirmed"`) || !strings.Contains(string(js), "owes the full") {
+		t.Fatal("the Record preview no longer warns that the full stipend may be owed")
+	}
+}

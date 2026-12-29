@@ -373,6 +373,7 @@
         box.appendChild(el("p", "v", inr(a.minimum)));
         box.appendChild(el("p", "working", a.working + "."));
         box.appendChild(el("p", "working", "Establishment pays at least " + inr(a.establishmentDue) + ". Government share: " + govText(a) + ". Pay by " + a.payBy + "."));
+        if (a.govStatus === "not-confirmed") box.appendChild(el("p", "bad-text", "If NAPS support has lapsed, the establishment owes the full " + inr(a.fullDue) + " itself (G.S.R. 610(E), Format-1 stipend note). Check the apprenticeship portal before paying less."));
       }
       host.appendChild(box);
     }).catch(fail);
