@@ -255,10 +255,14 @@ func (r *Register) checks(c Contract, a Assessment, last time.Time) []Check {
 			"G.S.R. 610(E), Format-1 stipend note")
 	}
 
-	onTime := a.PaidOn != "" && a.PaidOn <= a.PayBy
+	monthStart := a.Month + "-01"
+	onTime := a.PaidOn != "" && a.PaidOn >= monthStart && a.PaidOn <= a.PayBy
 	detail = "paid on " + a.PaidOn + ", due by " + a.PayBy
-	if a.PaidOn == "" {
+	switch {
+	case a.PaidOn == "":
 		detail = "no payment date; due by " + a.PayBy
+	case a.PaidOn < monthStart:
+		detail = "paid on " + a.PaidOn + ", before " + a.Month + " began: check the date, and that the payment reference is this month's"
 	}
 	add("on-time", "Paid by the due day", onTime, false, detail, SourcePayBy)
 

@@ -16,9 +16,14 @@ var (
 func day(s string) time.Time { t, _ := ParseDay(s); return t }
 
 func contract(id, name, cat, start, end string) Contract {
+	s, e := day(start), day(end).AddDate(0, 0, 1)
+	months := (e.Year()-s.Year())*12 + int(e.Month()) - int(s.Month())
+	if e.Day() > s.Day() {
+		months++
+	}
 	return Contract{
 		ApprenticeID: id, Name: name, ContractNo: "C-" + id, RegisteredOn: start, Trade: "Fitter",
-		Category: Category(cat), Start: start, End: end, SanctionedMonths: 12, Scheme: "naps",
+		Category: Category(cat), Start: start, End: end, SanctionedMonths: months, Scheme: "naps",
 		FirstTraining: true, DBTReady: true,
 	}
 }
@@ -543,5 +548,66 @@ func TestPreviewUsesTypedLeave(t *testing.T) {
 	// 28 payable of 31: 8,200 x 28/31 = 7406.4516... rounded up to 7406.46.
 	if got.Minimum != 740646 || got.Recorded || r.Log.Entries[len(r.Log.Entries)-1].Kind != KindContract {
 		t.Fatalf("preview %s recorded %v", got.Minimum.Indian(), got.Recorded)
+	}
+}
+
+// ---- found in review ----
+
+func TestContractDatesCannotRunPastTheSanction(t *testing.T) {
+	r := New()
+	c := contract("Q9", "Quinn", "graduate", "2026-01-01", "2026-12-31")
+	c.End = "2028-12-31" // the end year mistyped: 36 months on a 12-month sanction
+	if _, err := r.AddContract(c, now); err == nil || !strings.Contains(err.Error(), "sanctioned 12 months") {
+		t.Fatalf("a contract running past its sanction was accepted: %v", err)
+	}
+	c.Start, c.End = "2025-01-01", "2026-12-31" // the start year mistyped: year-2 rates for a first-year apprentice
+	if _, err := r.AddContract(c, now); err == nil {
+		t.Fatal("a start date before the sanctioned period was accepted")
+	}
+	c.Start, c.End = "2026-01-01", "2027-01-01" // a contract written to the anniversary day is still in
+	root := mustAdd(t, r, c)
+	c.End = "2027-03-31"
+	if _, err := r.CorrectContract(root, c, "extended", now); err == nil {
+		t.Fatal("a correction running past the sanction was accepted")
+	}
+	c.SanctionedMonths = 15 // say so, and it is accepted
+	if _, err := r.CorrectContract(root, c, "extended", now); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestPaymentBeforeTheMonthIsNotOnTime(t *testing.T) {
+	r := New()
+	a := mustAdd(t, r, contract("A1", "Asha", "school-10", "2025-10-01", "2026-09-30"))
+	if _, err := r.RecordMonth(fullMonth(a, "2026-05", "6700", "2025-06-05"), now, today); err != nil { // the year mistyped
+		t.Fatal(err)
+	}
+	got, _ := r.Assess(a, "2026-05", today)
+	for _, ch := range got.Checks {
+		if ch.Key == "on-time" && (ch.OK || !strings.Contains(ch.Detail, "before 2026-05 began")) {
+			t.Fatalf("a payment dated before its month reads on time: %+v", ch)
+		}
+	}
+	if _, err := r.RecordMonth(fullMonth(a, "2026-06", "6700", "2026-06-30"), now, today); err != nil { // paid on the month's last day
+		t.Fatal(err)
+	}
+	got, _ = r.Assess(a, "2026-06", today)
+	for _, ch := range got.Checks {
+		if ch.Key == "on-time" && !ch.OK {
+			t.Fatalf("a payment inside the month was flagged: %+v", ch)
+		}
+	}
+}
+
+// The limit the History tab, README and docs now state: entries cut off the
+// end of the file leave a chain that still verifies, so only a backup and the
+// entry count show the loss.
+func TestCutOffTailStillVerifies(t *testing.T) {
+	r := New()
+	a := mustAdd(t, r, contract("A1", "Asha", "school-10", "2025-10-01", "2026-09-30"))
+	r.RecordMonth(fullMonth(a, "2026-01", "6700", "2026-02-05"), now, today)
+	cut := Log{Entries: r.Log.Entries[:1]}
+	if i, _ := cut.Verify(); i != -1 {
+		t.Fatalf("a cut-off tail now breaks at %d: update the wording that says it does not", i)
 	}
 }

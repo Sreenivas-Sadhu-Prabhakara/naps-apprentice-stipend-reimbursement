@@ -522,7 +522,7 @@
       var v = byId("verify");
       clear(v);
       v.appendChild(el("p", out.breaksAt < 0 ? "banner ok" : "banner bad",
-        out.breaksAt < 0 ? "All " + out.entries.length + " entries verify: none has been changed or removed since it was written." : "The chain breaks at entry " + (out.breaksAt + 1) + ": " + out.why + "."));
+        out.breaksAt < 0 ? "All " + out.entries.length + " entries verify: none has been changed, and none is missing before the last. Entries cut off the end would not show here: compare the count with your backup." : "The chain breaks at entry " + (out.breaksAt + 1) + ": " + out.why + "."));
       var host = byId("log-list");
       clear(host);
       if (!out.entries.length) { host.appendChild(el("p", "empty", "Nothing recorded yet.")); return; }

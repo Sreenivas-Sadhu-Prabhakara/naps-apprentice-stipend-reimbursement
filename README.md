@@ -56,7 +56,7 @@ Open <http://127.0.0.1:8080>. Go 1.25+, standard library only. Tests: `go test .
 
 Everything is in one JSON file (`-data`), written atomically with mode 0600. Only the operating-system user who runs the tool can read it, along with anyone with administrator rights on the machine or a copy of the file (a backup, for example). It holds apprentices' names, portal registration numbers, contract numbers, stipend amounts and payment references. It holds no Aadhaar or bank account numbers: the tool only records that you checked the account is DBT-ready. Nothing is sent anywhere, and identifiers never appear in exported filenames.
 
-The file is an append-only log. Each entry carries a SHA-256 hash of its content and of the entry before it, under the version tag `naps-entry-v1`. If an entry is edited or removed in the file, the tool says which entry breaks and refuses new writes until you restore your backup. An empty, cut-off or unreadable file is refused at start, never opened as an empty register.
+The file is an append-only log. Each entry carries a SHA-256 hash of its content and of the entry before it, under the version tag `naps-entry-v1`. If an entry is edited, or removed from the middle, the tool says which entry breaks and refuses new writes until you restore your backup. The newest entries cut off the end of the file leave no break, so keep a backup and compare its entry count (shown under History & data). An empty, cut-off or unreadable file is refused at start, never opened as an empty register.
 
 ## Scope and accuracy: what it does NOT do
 

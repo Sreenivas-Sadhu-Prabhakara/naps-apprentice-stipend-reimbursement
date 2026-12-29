@@ -277,6 +277,11 @@ func (r *Register) validateContract(c Contract, root int) error {
 	if c.SanctionedMonths < 1 || c.SanctionedMonths > 48 {
 		return errors.New("the sanctioned duration must be between 1 and 48 months")
 	}
+	// A mistyped start or end date must not price, and expect a government share
+	// for, months the sanction does not cover.
+	if limit := start.AddDate(0, c.SanctionedMonths, 0); end.After(limit) {
+		return fmt.Errorf("the training dates %s to %s run past the sanctioned %d months (which end on %s): correct the dates or the sanctioned duration", c.Start, c.End, c.SanctionedMonths, Day(limit.AddDate(0, 0, -1)))
+	}
 	if c.Scheme != "naps" && c.Scheme != "none" {
 		return fmt.Errorf("scheme %q is not \"naps\" or \"none\"", c.Scheme)
 	}
